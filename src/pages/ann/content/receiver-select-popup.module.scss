@@ -4,13 +4,13 @@
 .body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
 }
 
 .searchRow {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 
   label {
     font-size: 13px;
@@ -20,7 +20,7 @@
 
   input {
     height: 40px;
-    padding: 0 12px;
+    padding: 0 14px;
     font-size: 14px;
     border: 1px solid #d1d5db;
     border-radius: 8px;
