@@ -5,6 +5,8 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  /* .popCon(모달 본문)엔 패딩이 없으므로 내용이 자체 여백을 가진다 */
+  padding: 24px;
 }
 
 .searchRow {
