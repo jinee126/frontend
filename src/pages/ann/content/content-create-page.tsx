@@ -5,7 +5,7 @@ import ContentFormTable from './content-form-table'
 
 export default function ContentCreatePage() {
   const navigate = useNavigate()
-  const { mutate: createContent } = useCreateAnnContent()
+  const { mutateAsync: createContent } = useCreateAnnContent()
 
   return (
     <main>
@@ -15,24 +15,22 @@ export default function ContentCreatePage() {
 
         <div className="bg-box mt-36">
           <ContentFormTable
-            onSubmit={(payload) =>
-              createContent(payload, {
-                onSuccess: () => {
-                  $alertModal.set({
-                    isOpen: true,
-                    message: '안내문구가 등록되었습니다.',
-                    // 확인 시 목록으로 이동
-                    onCloseAction: () => navigate('/ann/content'),
-                  })
-                },
-                onError: () => {
-                  $alertModal.set({
-                    isOpen: true,
-                    message: '안내문구 등록 중 오류가 발생했습니다.',
-                  })
-                },
-              })
-            }
+            onSubmit={async (payload) => {
+              try {
+                await createContent(payload)
+                $alertModal.set({
+                  isOpen: true,
+                  message: '안내문구가 등록되었습니다.',
+                  // 확인 시 목록으로 이동
+                  onCloseAction: () => navigate('/ann/content'),
+                })
+              } catch {
+                $alertModal.set({
+                  isOpen: true,
+                  message: '안내문구 등록 중 오류가 발생했습니다.',
+                })
+              }
+            }}
           />
         </div>
       </div>

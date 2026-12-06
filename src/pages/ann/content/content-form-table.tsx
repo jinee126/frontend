@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useAppForm } from '@/hooks/form'
+import { AnnContentSchema } from '@/schema/ann-content'
 import { $authUser } from '@/stores/auth-user'
 import type { AnnContentRequest, ContentType } from '@/types/ann-content'
 import type { Receiver } from '@/types/receiver'
@@ -9,7 +10,7 @@ import ReceiverSelectPopup from './receiver-select-popup'
 import { NOTICE_TYPE_SELECT_OPTION } from './select-options'
 
 interface ContentFormTableProps {
-  onSubmit?: (payload: AnnContentRequest) => void
+  onSubmit?: (payload: AnnContentRequest) => Promise<void> | void
 }
 
 export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
@@ -23,7 +24,10 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
       // 화면(칩) 표시용 선택 목록. 전송 시 receiverIds로 변환한다.
       receivers: [] as Receiver[],
     },
-    onSubmit: ({ value }) => {
+    validators: {
+      onChange: AnnContentSchema,
+    },
+    onSubmit: async ({ value }) => {
       const payload: AnnContentRequest = {
         title: value.title,
         type: value.type,
@@ -33,7 +37,8 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
         // Receiver.id(string) → List<Long>(number[])
         receiverIds: value.receivers.map((r) => Number(r.id)),
       }
-      onSubmit?.(payload)
+      // 부모의 async 작업(mutation)을 기다려야 form.state.isSubmitting이 올바르게 동작한다.
+      await onSubmit?.(payload)
     },
   })
 
@@ -52,12 +57,7 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
               제목 <span className={styles.req}>*</span>
             </th>
             <td>
-              <form.AppField
-                name="title"
-                validators={{
-                  onChange: ({ value }) => (!value.trim() ? '제목을 입력하세요.' : undefined),
-                }}
-              >
+              <form.AppField name="title">
                 {(field) => <field.Input placeholder="제목을 입력하세요." />}
               </form.AppField>
             </td>
@@ -68,12 +68,7 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
               유형 <span className={styles.req}>*</span>
             </th>
             <td>
-              <form.AppField
-                name="type"
-                validators={{
-                  onChange: ({ value }) => (!value ? '유형을 선택하세요.' : undefined),
-                }}
-              >
+              <form.AppField name="type">
                 {(field) => (
                   <field.CustomSelect placeholder="선택하세요" options={NOTICE_TYPE_SELECT_OPTION} />
                 )}
@@ -86,13 +81,7 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
               대상 <span className={styles.req}>*</span>
             </th>
             <td>
-              <form.AppField
-                name="receivers"
-                validators={{
-                  onChange: ({ value }) =>
-                    value.length === 0 ? '수신자를 1명 이상 선택하세요.' : undefined,
-                }}
-              >
+              <form.AppField name="receivers">
                 {(field) => (
                   <div className={styles.targetField}>
                     <div className={styles.targetHead}>
@@ -132,7 +121,7 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
                     )}
 
                     {field.state.meta.errors.length > 0 && (
-                      <p className={styles.error}>{field.state.meta.errors.join(', ')}</p>
+                      <p className={styles.error}>{field.state.meta.errors[0]?.message}</p>
                     )}
 
                     <ReceiverSelectPopup
@@ -155,12 +144,7 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
               내용 <span className={styles.req}>*</span>
             </th>
             <td>
-              <form.AppField
-                name="content"
-                validators={{
-                  onChange: ({ value }) => (!value.trim() ? '내용을 입력하세요.' : undefined),
-                }}
-              >
+              <form.AppField name="content">
                 {(field) => (
                   <div className={styles.contentField}>
                     <textarea
@@ -171,7 +155,7 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
                       rows={8}
                     />
                     {field.state.meta.errors.length > 0 && (
-                      <p className={styles.error}>{field.state.meta.errors.join(', ')}</p>
+                      <p className={styles.error}>{field.state.meta.errors[0]?.message}</p>
                     )}
                   </div>
                 )}
@@ -182,9 +166,13 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
       </table>
 
       <div className={styles.footer}>
-        <Button type="submit" className="bk">
-          저장
-        </Button>
+        <form.Subscribe selector={(state) => state.isSubmitting}>
+          {(isSubmitting) => (
+            <Button type="submit" className="bk" disabled={isSubmitting}>
+              {isSubmitting ? '저장 중...' : '저장'}
+            </Button>
+          )}
+        </form.Subscribe>
       </div>
     </form>
   )
