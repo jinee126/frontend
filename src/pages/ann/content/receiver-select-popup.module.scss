@@ -1,62 +1,10 @@
-.popWrap {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(17, 24, 39, 0.45);
-}
+/* 모달 셸(오버레이/헤더/버튼)은 공용 Modal + popup.module.scss가 담당하고,
+   여기서는 본문(검색 + 수신자 테이블)만 스타일링한다. */
 
-.popContent {
-  display: flex;
-  flex-direction: column;
-  width: 520px;
-  max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 64px);
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.2);
-  overflow: hidden;
-}
-
-/* 헤더 */
-.popHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 20px;
-  border-bottom: 1px solid #eef0f3;
-
-  h3 {
-    font-size: 18px;
-    font-weight: 700;
-    color: #1f2937;
-  }
-}
-
-.popClose {
-  width: 28px;
-  height: 28px;
-  font-size: 20px;
-  line-height: 1;
-  color: #6b7280;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-
-  &:hover {
-    color: #111827;
-  }
-}
-
-/* 본문 */
-.popBody {
+.body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 20px;
-  overflow: hidden;
 }
 
 .searchRow {
@@ -191,15 +139,7 @@
   background: #f1f2f5;
 }
 
-/* 푸터 */
-.popFoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  border-top: 1px solid #eef0f3;
-}
-
+/* 선택 인원 카운트 */
 .count {
   font-size: 14px;
   color: #4b5563;
@@ -208,9 +148,4 @@
     color: #3b56ff;
     font-weight: 700;
   }
-}
-
-.btnWrap {
-  display: flex;
-  gap: 8px;
 }

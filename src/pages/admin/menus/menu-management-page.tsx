@@ -20,6 +20,22 @@ function collectSubtreeIds(node: MenuNode): Set<number> {
   return ids
 }
 
+/** 트리에서 id 로 노드를 찾는다. */
+function findNode(nodes: MenuNode[], id: number): MenuNode | null {
+  for (const node of nodes) {
+    if (node.id === id) return node
+    const found = findNode(node.children, id)
+    if (found) return found
+  }
+  return null
+}
+
+/** 같은 상위(parentId)에 속한 형제 노드 목록. (드래그 재정렬 대상) */
+function findSiblings(tree: MenuNode[], parentId: number | null): MenuNode[] {
+  if (parentId === null) return tree
+  return findNode(tree, parentId)?.children ?? []
+}
+
 type FormState =
   | { mode: 'create'; parentId: number | null }
   | { mode: 'edit'; target: MenuNode }
@@ -38,6 +54,11 @@ export default function MenuManagementPage() {
   const { create, update, remove } = useMenuMutations()
   const [form, setForm] = useState<FormState>(null)
 
+  // 드래그 앤 드롭 재정렬 상태
+  const [draggingId, setDraggingId] = useState<number | null>(null)
+  const [dragOverId, setDragOverId] = useState<number | null>(null)
+  const [reordering, setReordering] = useState(false)
+
   // 폼 필드 상태 (create/edit 공용)
   const [fields, setFields] = useState<CreateMenuRequest & { active: boolean }>({
     ...EMPTY_CREATE,
@@ -46,8 +67,46 @@ export default function MenuManagementPage() {
 
   const flat = useMemo(() => (tree ? flatten(tree) : []), [tree])
 
-  const pending = create.isPending || update.isPending || remove.isPending
+  const pending = create.isPending || update.isPending || remove.isPending || reordering
   const mutationError = create.error || update.error || remove.error
+
+  /**
+   * dragged 노드를 target 노드 자리로 이동한다. 같은 상위(parentId)끼리만 허용하며,
+   * 재정렬된 형제들의 displayOrder 를 1..n 으로 다시 매겨 변경된 노드만 저장한다.
+   */
+  const handleReorder = async (dragged: MenuNode, target: MenuNode) => {
+    if (!tree || dragged.id === target.id) return
+    if (dragged.parentId !== target.parentId) return // 다른 상위로는 이동 불가
+
+    const siblings = findSiblings(tree, dragged.parentId)
+    const reordered = siblings.filter((n) => n.id !== dragged.id)
+    const targetIndex = reordered.findIndex((n) => n.id === target.id)
+    if (targetIndex === -1) return
+    reordered.splice(targetIndex, 0, dragged)
+
+    const changed = reordered
+      .map((node, index) => ({ node, order: index + 1 }))
+      .filter(({ node, order }) => node.displayOrder !== order)
+    if (changed.length === 0) return
+
+    setReordering(true)
+    try {
+      for (const { node, order } of changed) {
+        await update.mutateAsync({
+          id: node.id,
+          request: {
+            menuName: node.menuName,
+            path: node.path,
+            parentId: node.parentId,
+            displayOrder: order,
+            active: node.active,
+          },
+        })
+      }
+    } finally {
+      setReordering(false)
+    }
+  }
 
   const openCreate = (parentId: number | null) => {
     setFields({ ...EMPTY_CREATE, parentId })
@@ -151,6 +210,7 @@ export default function MenuManagementPage() {
             <table className={styles.table}>
               <thead>
                 <tr>
+                  <th className={styles.dragCol} aria-label="드래그" />
                   <th>메뉴</th>
                   <th>키</th>
                   <th>경로</th>
@@ -160,8 +220,55 @@ export default function MenuManagementPage() {
                 </tr>
               </thead>
               <tbody>
-                {flat.map(({ node, depth }) => (
-                  <tr key={node.id} className={node.active ? '' : styles.inactiveRow}>
+                {flat.map(({ node, depth }) => {
+                  const isDragging = draggingId === node.id
+                  const dragParentId =
+                    draggingId !== null ? findNode(tree ?? [], draggingId)?.parentId : undefined
+                  const isDropTarget =
+                    dragOverId === node.id &&
+                    draggingId !== null &&
+                    draggingId !== node.id &&
+                    dragParentId === node.parentId
+                  return (
+                  <tr
+                    key={node.id}
+                    className={[
+                      node.active ? '' : styles.inactiveRow,
+                      isDragging ? styles.dragging : '',
+                      isDropTarget ? styles.dropTarget : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    draggable={!pending}
+                    onDragStart={() => setDraggingId(node.id)}
+                    onDragEnd={() => {
+                      setDraggingId(null)
+                      setDragOverId(null)
+                    }}
+                    onDragOver={(e) => {
+                      if (draggingId === null) return
+                      if (dragParentId !== node.parentId) {
+                        e.dataTransfer.dropEffect = 'none'
+                        return
+                      }
+                      e.preventDefault()
+                      e.dataTransfer.dropEffect = 'move'
+                      if (dragOverId !== node.id) setDragOverId(node.id)
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverId === node.id) setDragOverId(null)
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault()
+                      const dragged = draggingId !== null ? findNode(tree ?? [], draggingId) : null
+                      setDraggingId(null)
+                      setDragOverId(null)
+                      if (dragged) void handleReorder(dragged, node)
+                    }}
+                  >
+                    <td className={styles.dragCol}>
+                      <span className={styles.dragHandle} aria-hidden="true">⠿</span>
+                    </td>
                     <td>
                       <span style={{ paddingLeft: `${depth * 20}px` }}>
                         {depth > 0 && <span className={styles.treeMark}>└ </span>}
@@ -197,7 +304,8 @@ export default function MenuManagementPage() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  )
+                })}
               </tbody>
             </table>
           )}

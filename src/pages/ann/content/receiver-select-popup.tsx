@@ -1,6 +1,7 @@
 import classNames from 'classnames'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import Modal from '@/components/ui/modal'
 import { useGetReceivers } from '@/queries/receiver'
 import type { Receiver } from '@/types/receiver'
 import styles from './receiver-select-popup.module.scss'
@@ -79,128 +80,122 @@ export default function ReceiverSelectPopup({
   if (!isOpen) return null
 
   return (
-    <div className={styles.popWrap} onClick={onCancel}>
-      <div className={styles.popContent} onClick={(e) => e.stopPropagation()}>
-        <div className={styles.popHead}>
-          <h3>수신자 선택</h3>
-          <button type="button" className={styles.popClose} onClick={onCancel} aria-label="닫기">
-            ×
-          </button>
+    <Modal
+      header="수신자 선택"
+      onClose={onCancel}
+      buttons={
+        <>
+          <Button className="bdc" onClick={onCancel}>
+            취소
+          </Button>
+          <Button className="bk" onClick={handleConfirm} disabled={selectedIds.size === 0}>
+            선택 완료
+          </Button>
+        </>
+      }
+    >
+      <div className={styles.body}>
+        <div className={styles.searchRow}>
+          <label htmlFor="receiver-search">이름/이메일 검색</label>
+          <input
+            id="receiver-search"
+            type="text"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            placeholder="이름 또는 이메일을 입력하세요."
+          />
         </div>
 
-        <div className={styles.popBody}>
-          <div className={styles.searchRow}>
-            <label htmlFor="receiver-search">이름/이메일 검색</label>
-            <input
-              id="receiver-search"
-              type="text"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              placeholder="이름 또는 이메일을 입력하세요."
-            />
-          </div>
-
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th className={styles.colCheck}>
+                  <input
+                    type="checkbox"
+                    checked={isAllSelected}
+                    onChange={toggleAll}
+                    disabled={selectableFiltered.length === 0}
+                    aria-label="전체 선택"
+                  />
+                </th>
+                <th>이름</th>
+                <th>이메일</th>
+                <th className={styles.colRecv}>알림 허용</th>
+              </tr>
+            </thead>
+            <tbody>
+              {isLoading && (
                 <tr>
-                  <th className={styles.colCheck}>
-                    <input
-                      type="checkbox"
-                      checked={isAllSelected}
-                      onChange={toggleAll}
-                      disabled={selectableFiltered.length === 0}
-                      aria-label="전체 선택"
-                    />
-                  </th>
-                  <th>이름</th>
-                  <th>이메일</th>
-                  <th className={styles.colRecv}>알림 허용</th>
+                  <td colSpan={4} className={styles.empty}>
+                    불러오는 중입니다...
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {isLoading && (
-                  <tr>
-                    <td colSpan={4} className={styles.empty}>
-                      불러오는 중입니다...
-                    </td>
-                  </tr>
-                )}
+              )}
 
-                {isError && !isLoading && (
-                  <tr>
-                    <td colSpan={4} className={styles.empty}>
-                      수신자 목록을 불러오지 못했습니다.
-                    </td>
-                  </tr>
-                )}
+              {isError && !isLoading && (
+                <tr>
+                  <td colSpan={4} className={styles.empty}>
+                    수신자 목록을 불러오지 못했습니다.
+                  </td>
+                </tr>
+              )}
 
-                {!isLoading && !isError && filtered.length === 0 && (
-                  <tr>
-                    <td colSpan={4} className={styles.empty}>
-                      검색 결과가 없습니다.
-                    </td>
-                  </tr>
-                )}
+              {!isLoading && !isError && filtered.length === 0 && (
+                <tr>
+                  <td colSpan={4} className={styles.empty}>
+                    검색 결과가 없습니다.
+                  </td>
+                </tr>
+              )}
 
-                {!isLoading &&
-                  !isError &&
-                  filtered.map((receiver) => {
-                    const selectable = isSelectable(receiver)
-                    const checked = selectedIds.has(receiver.id)
-                    return (
-                      <tr
-                        key={receiver.id}
-                        className={classNames({
-                          [styles.disabledRow]: !selectable,
-                          [styles.checkedRow]: checked,
-                        })}
-                        onClick={() => toggleOne(receiver)}
-                      >
-                        <td className={styles.colCheck}>
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            disabled={!selectable}
-                            onChange={() => toggleOne(receiver)}
-                            onClick={(e) => e.stopPropagation()}
-                            aria-label={`${receiver.name} 선택`}
-                          />
-                        </td>
-                        <td>{receiver.name}</td>
-                        <td>{receiver.email}</td>
-                        <td className={styles.colRecv}>
-                          <span
-                            className={classNames(styles.badge, {
-                              [styles.badgeOn]: selectable,
-                              [styles.badgeOff]: !selectable,
-                            })}
-                          >
-                            {receiver.recvYn}
-                          </span>
-                        </td>
-                      </tr>
-                    )
-                  })}
-              </tbody>
-            </table>
-          </div>
+              {!isLoading &&
+                !isError &&
+                filtered.map((receiver) => {
+                  const selectable = isSelectable(receiver)
+                  const checked = selectedIds.has(receiver.id)
+                  return (
+                    <tr
+                      key={receiver.id}
+                      className={classNames({
+                        [styles.disabledRow]: !selectable,
+                        [styles.checkedRow]: checked,
+                      })}
+                      onClick={() => toggleOne(receiver)}
+                    >
+                      <td className={styles.colCheck}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          disabled={!selectable}
+                          onChange={() => toggleOne(receiver)}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`${receiver.name} 선택`}
+                        />
+                      </td>
+                      <td>{receiver.name}</td>
+                      <td>{receiver.email}</td>
+                      <td className={styles.colRecv}>
+                        <span
+                          className={classNames(styles.badge, {
+                            [styles.badgeOn]: selectable,
+                            [styles.badgeOff]: !selectable,
+                          })}
+                        >
+                          {receiver.recvYn}
+                        </span>
+                      </td>
+                    </tr>
+                  )
+                })}
+            </tbody>
+          </table>
         </div>
 
-        <div className={styles.popFoot}>
-          <span className={styles.count}>
-            선택 <strong>{selectedIds.size}</strong>명
-          </span>
-          <div className={styles.btnWrap}>
-            <Button className="bdc" onClick={onCancel}>
-              취소
-            </Button>
-            <Button className="bk" onClick={handleConfirm} disabled={selectedIds.size === 0}>
-              선택 완료
-            </Button>
-          </div>
-        </div>
+        <p className={styles.count}>
+          선택 <strong>{selectedIds.size}</strong>명
+        </p>
       </div>
-    </div>
+    </Modal>
   )
 }
