@@ -20,7 +20,9 @@ export default function ReceiverSelectPopup({
   onCancel,
   onConfirm,
 }: ReceiverSelectPopupProps) {
-  const { data: receivers = [], isLoading, isError } = useGetReceivers()
+  const { data: receiverList, isLoading, isError } = useGetReceivers()
+  // 응답이 { total, data } 형태라 목록(data)만 꺼내 쓴다.
+  const receivers = receiverList?.data ?? []
 
   const [keyword, setKeyword] = useState('')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
