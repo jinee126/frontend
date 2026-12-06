@@ -1,0 +1,143 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 2px solid #1f2937;
+  font-size: 14px;
+
+  th,
+  td {
+    padding: 16px 18px;
+    border-bottom: 1px solid #eef0f3;
+    vertical-align: top;
+    text-align: left;
+  }
+
+  th {
+    width: 140px;
+    font-weight: 600;
+    color: #374151;
+    background: #f8f9fb;
+    white-space: nowrap;
+  }
+
+  td {
+    color: #1f2937;
+  }
+
+  /* 리포 공통 Input/CustomSelect 래퍼가 내부에서 label/에러를 렌더하므로
+     셀 안 입력요소가 가로폭을 채우도록 맞춘다. */
+  td input[type='text'],
+  td input:not([type]),
+  td textarea {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    outline: none;
+
+    &:focus {
+      border-color: #3b56ff;
+      box-shadow: 0 0 0 3px rgba(59, 86, 255, 0.12);
+    }
+  }
+
+  td textarea {
+    resize: vertical;
+    min-height: 160px;
+    font-family: inherit;
+    line-height: 1.5;
+  }
+}
+
+.req {
+  color: #ef4444;
+}
+
+/* 대상(수신자) 필드 */
+.targetField {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.targetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.targetCount {
+  font-size: 14px;
+  color: #4b5563;
+
+  strong {
+    color: #3b56ff;
+    font-weight: 700;
+  }
+}
+
+.placeholder {
+  color: #9ca3af;
+}
+
+/* 선택된 수신자 칩 목록 */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 6px 0 12px;
+  font-size: 13px;
+  color: #1f3bcc;
+  background: #eef1ff;
+  border: 1px solid #dfe4ff;
+  border-radius: 999px;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    font-size: 15px;
+    line-height: 1;
+    color: #6b7bd6;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+
+    &:hover {
+      color: #1f3bcc;
+      background: #dfe4ff;
+    }
+  }
+}
+
+.contentField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.error {
+  font-size: 12px;
+  color: #ef4444;
+}
+
+/* 저장/취소 버튼 영역 */
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
