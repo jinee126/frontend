@@ -27,7 +27,16 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
     validators: {
       onChange: AnnContentSchema,
     },
+    // [디버그] 검증 실패로 onSubmit이 안 불리는지 확인. 확인 후 삭제.
+    onSubmitInvalid: ({ formApi }) => {
+      const errs = Object.entries(formApi.state.fieldMeta)
+        .filter(([, meta]) => meta.errors.length > 0)
+        .map(([name, meta]) => `${name}: ${meta.errors.map((e) => e?.message ?? e).join(', ')}`)
+      alert('[디버그] 검증 실패로 저장이 막혔습니다:\n' + (errs.join('\n') || '(상세 없음)'))
+    },
     onSubmit: async ({ value }) => {
+      // [디버그] onSubmit 진입 확인. 확인 후 삭제.
+      alert('[디버그] onSubmit 진입 — 저장 진행')
       const payload: AnnContentRequest = {
         title: value.title,
         type: value.type,
