@@ -74,23 +74,23 @@
     &:hover {
       background: #f8f9ff;
     }
-  }
-}
 
-.checkedRow {
-  background: #f3f5ff;
-}
+    &.checkedRow {
+      background: #f3f5ff;
+    }
 
-.disabledRow {
-  cursor: not-allowed;
-  color: #9ca3af;
+    // 알림 거부(N) 수신자: 선택 불가 표시 (.table 안에서 지정해야 셀 색이 안 덮인다)
+    &.disabledRow {
+      cursor: not-allowed;
 
-  td {
-    color: #9ca3af;
-  }
+      td {
+        color: #9ca3af;
+      }
 
-  &:hover {
-    background: transparent;
+      &:hover {
+        background: transparent;
+      }
+    }
   }
 }
 
@@ -137,6 +137,19 @@
 .badgeOff {
   color: #9ca3af;
   background: #f1f2f5;
+}
+
+/* 푸터: 선택 인원(좌) ↔ 버튼(우) */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.footerBtns {
+  display: flex;
+  gap: 8px;
 }
 
 /* 선택 인원 카운트 */

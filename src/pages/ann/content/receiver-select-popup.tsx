@@ -20,9 +20,8 @@ export default function ReceiverSelectPopup({
   onCancel,
   onConfirm,
 }: ReceiverSelectPopupProps) {
-  const { data: receiverList, isLoading, isError } = useGetReceivers()
-  // 응답이 { total, data } 형태라 목록(data)만 꺼내 쓴다.
-  const receivers = receiverList?.data ?? []
+  // 응답이 Spring Page 형태라 목록은 data.content 에 있다(select에서 추출).
+  const { data: receivers = [], isLoading, isError } = useGetReceivers()
 
   const [keyword, setKeyword] = useState('')
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -86,14 +85,19 @@ export default function ReceiverSelectPopup({
       header="수신자 선택"
       onClose={onCancel}
       buttons={
-        <>
-          <Button className="bdc" onClick={onCancel}>
-            취소
-          </Button>
-          <Button className="bk" onClick={handleConfirm} disabled={selectedIds.size === 0}>
-            선택 완료
-          </Button>
-        </>
+        <div className={styles.footer}>
+          <span className={styles.count}>
+            선택 <strong>{selectedIds.size}</strong>명
+          </span>
+          <div className={styles.footerBtns}>
+            <Button className="bdc" onClick={onCancel}>
+              취소
+            </Button>
+            <Button className="bk" onClick={handleConfirm} disabled={selectedIds.size === 0}>
+              선택 완료
+            </Button>
+          </div>
+        </div>
       }
     >
       <div className={styles.body}>
@@ -163,6 +167,7 @@ export default function ReceiverSelectPopup({
                         [styles.disabledRow]: !selectable,
                         [styles.checkedRow]: checked,
                       })}
+                      title={selectable ? undefined : '알림 수신을 거부한 수신자입니다.'}
                       onClick={() => toggleOne(receiver)}
                     >
                       <td className={styles.colCheck}>
@@ -193,10 +198,6 @@ export default function ReceiverSelectPopup({
             </tbody>
           </table>
         </div>
-
-        <p className={styles.count}>
-          선택 <strong>{selectedIds.size}</strong>명
-        </p>
       </div>
     </Modal>
   )
