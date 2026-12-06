@@ -2,26 +2,24 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useAppForm } from '@/hooks/form'
 import { $authUser } from '@/stores/auth-user'
-import type { AnnContent, AnnContentRequest, ContentType } from '@/types/ann-content'
+import type { AnnContentRequest, ContentType } from '@/types/ann-content'
 import type { Receiver } from '@/types/receiver'
 import styles from './content-form-table.module.scss'
 import ReceiverSelectPopup from './receiver-select-popup'
 import { NOTICE_TYPE_SELECT_OPTION } from './select-options'
 
 interface ContentFormTableProps {
-  // 수정 모드일 때 기존 안내문구 값으로 초기화한다.
-  content?: AnnContent
   onSubmit?: (payload: AnnContentRequest) => void
 }
 
-export default function ContentFormTable({ content, onSubmit }: ContentFormTableProps) {
+export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
   const [isPopupOpen, setIsPopupOpen] = useState(false)
 
   const form = useAppForm({
     defaultValues: {
-      title: content?.title ?? '',
-      type: (content?.type ?? '') as ContentType,
-      content: content?.content ?? '',
+      title: '',
+      type: '' as ContentType,
+      content: '',
       // 화면(칩) 표시용 선택 목록. 전송 시 receiverIds로 변환한다.
       receivers: [] as Receiver[],
     },
