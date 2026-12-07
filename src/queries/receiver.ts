@@ -5,7 +5,7 @@ export function useGetReceivers() {
   return useQuery({
     queryKey: ['get-receivers'],
     queryFn: getReceivers,
-    // res.data = ApiResponse 본문, .data = { total, data } (ListResponse)
-    select: (res) => res.data.data,
+    // res.data = ApiResponse 본문, .data = Page, .content = Receiver[]
+    select: (res) => res.data.data.content,
   })
 }

@@ -9,7 +9,7 @@ import styles from './receiver-select-popup.module.scss'
 interface ReceiverSelectPopupProps {
   isOpen: boolean
   // 팝업을 다시 열 때 이전에 선택했던 수신자를 체크 상태로 복원하기 위한 초기값
-  initialSelectedIds?: string[]
+  initialSelectedIds?: number[]
   onCancel: () => void
   onConfirm: (selected: Receiver[]) => void
 }
@@ -24,7 +24,7 @@ export default function ReceiverSelectPopup({
   const { data: receivers = [], isLoading, isError } = useGetReceivers()
 
   const [keyword, setKeyword] = useState('')
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
 
   // 팝업이 열릴 때마다 검색어를 초기화하고 선택 상태를 초기값으로 복원한다.
   useEffect(() => {

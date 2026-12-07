@@ -43,8 +43,8 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
         content: value.content,
         // creator는 로그인 사용자로 채운다.
         creator: $authUser.get()?.userName ?? '',
-        // Receiver.id(string) → List<Long>(number[])
-        receiverIds: value.receivers.map((r) => Number(r.id)),
+        // Receiver.id(number) → List<Long>(number[])
+        receiverIds: value.receivers.map((r) => r.id),
       }
       // 부모의 async 작업(mutation)을 기다려야 form.state.isSubmitting이 올바르게 동작한다.
       await onSubmit?.(payload)
