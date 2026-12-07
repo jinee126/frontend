@@ -1,5 +1,7 @@
 // 안내문구(ann/content) 도메인 타입
 
+import type { Receiver } from '@/types/receiver'
+
 export type ContentType = 'NOTICE' | 'POLICY' | 'SECURITY' | 'PRIVACY' | string
 
 // 안내문구 단건 (조회/수정 초기값)
@@ -9,6 +11,15 @@ export type AnnContent = {
   title: string
   content: string
   creator: string
+}
+
+// 안내문구 상세 (단건 조회 응답). 수정용 AnnContent에 수신자 목록이 더해진 형태.
+export type AnnContentDetail = {
+  id: number
+  type: ContentType
+  title: string
+  content: string
+  receivers: Receiver[]
 }
 
 // 안내문구 목록 항목 (리스트 화면 행 데이터).
