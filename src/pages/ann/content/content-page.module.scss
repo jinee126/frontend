@@ -1,0 +1,27 @@
+// 테이블 상단 영역(등록 버튼 등). 우측 정렬.
+.tableTop {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+
+// 클릭 가능한 행. 호버 시 배경 강조.
+.clickableRow {
+  cursor: pointer;
+
+  &:hover {
+    background: #f9fafb;
+  }
+}
+
+// 가운데 정렬 셀 (No / 유형 / 대상 / 등록일시 / 체크박스).
+.center {
+  text-align: center !important;
+}
+
+// 데이터 없음 안내 셀.
+.noData {
+  text-align: center;
+  color: #9ca3af;
+  padding: 40px 16px !important;
+}

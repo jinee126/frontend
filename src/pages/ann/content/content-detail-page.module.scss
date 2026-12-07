@@ -1,0 +1,41 @@
+.content {
+  line-height: 1.7;
+  color: #374151;
+
+  :global(p) {
+    margin: 0 0 8px;
+  }
+}
+
+.receivers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.receiver {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+}
+
+.receiverName {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.receiverEmail {
+  color: #6b7280;
+}
+
+.empty {
+  color: #9ca3af;
+  font-size: 14px;
+}
