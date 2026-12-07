@@ -108,40 +108,32 @@ export default function ContentFormTable() {
                 {(field) => (
                   <div className={styles.targetField}>
                     <div className={styles.targetHead}>
-                      <span className={styles.targetCount}>
-                        {field.state.value.length > 0 ? (
-                          <>
-                            선택 <strong>{field.state.value.length}</strong>명
-                          </>
-                        ) : (
-                          <span className={styles.placeholder}>수신자를 선택하세요</span>
-                        )}
-                      </span>
+                      {field.state.value.length === 0 ? (
+                        <span className={styles.placeholder}>수신자를 선택하세요</span>
+                      ) : (
+                        <ul className={styles.chips}>
+                          {field.state.value.map((receiver) => (
+                            <li key={receiver.id} className={styles.chip}>
+                              <span>{receiver.name}</span>
+                              <button
+                                type="button"
+                                aria-label={`${receiver.name} 제거`}
+                                onClick={() =>
+                                  field.handleChange(
+                                    field.state.value.filter((r) => r.id !== receiver.id),
+                                  )
+                                }
+                              >
+                                ×
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                       <Button className="bdc" onClick={() => setIsPopupOpen(true)}>
                         수신자 선택
                       </Button>
                     </div>
-
-                    {field.state.value.length > 0 && (
-                      <ul className={styles.chips}>
-                        {field.state.value.map((receiver) => (
-                          <li key={receiver.id} className={styles.chip}>
-                            <span>{receiver.name}</span>
-                            <button
-                              type="button"
-                              aria-label={`${receiver.name} 제거`}
-                              onClick={() =>
-                                field.handleChange(
-                                  field.state.value.filter((r) => r.id !== receiver.id),
-                                )
-                              }
-                            >
-                              ×
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
 
                     {field.state.meta.errors.length > 0 && (
                       <p className={styles.error}>{field.state.meta.errors[0]?.message}</p>

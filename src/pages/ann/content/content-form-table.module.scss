@@ -63,9 +63,13 @@
 
 .targetHead {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+
+  > button {
+    flex-shrink: 0;
+  }
 }
 
 .targetCount {
@@ -85,6 +89,8 @@
 /* 선택된 수신자 칩 목록 */
 .chips {
   display: flex;
+  flex: 1;
+  min-width: 0;
   flex-wrap: wrap;
   gap: 8px;
   list-style: none;
