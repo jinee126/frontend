@@ -1,7 +1,10 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useAppForm } from '@/hooks/form'
+import { useCreateAnnContent } from '@/queries/ann-content'
 import { AnnContentSchema } from '@/schema/ann-content'
+import { $alertModal } from '@/stores/alert-modal'
 import { $authUser } from '@/stores/auth-user'
 import type { AnnContentRequest, ContentType } from '@/types/ann-content'
 import type { Receiver } from '@/types/receiver'
@@ -9,12 +12,10 @@ import styles from './content-form-table.module.scss'
 import ReceiverSelectPopup from './receiver-select-popup'
 import { NOTICE_TYPE_SELECT_OPTION } from './select-options'
 
-interface ContentFormTableProps {
-  onSubmit?: (payload: AnnContentRequest) => Promise<void> | void
-}
-
-export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
+export default function ContentFormTable() {
+  const navigate = useNavigate()
   const [isPopupOpen, setIsPopupOpen] = useState(false)
+  const { mutate: postMutate, isPending } = useCreateAnnContent()
 
   const form = useAppForm({
     defaultValues: {
@@ -34,9 +35,7 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
         .map(([name, meta]) => `${name}: ${meta.errors.map((e) => e?.message ?? e).join(', ')}`)
       alert('[디버그] 검증 실패로 저장이 막혔습니다:\n' + (errs.join('\n') || '(상세 없음)'))
     },
-    onSubmit: async ({ value }) => {
-      // [디버그] onSubmit 진입 확인. 확인 후 삭제.
-      alert('[디버그] onSubmit 진입 — 저장 진행')
+    onSubmit: ({ value }) => {
       const payload: AnnContentRequest = {
         title: value.title,
         type: value.type,
@@ -46,8 +45,23 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
         // Receiver.id(number) → List<Long>(number[])
         receiverIds: value.receivers.map((r) => r.id),
       }
-      // 부모의 async 작업(mutation)을 기다려야 form.state.isSubmitting이 올바르게 동작한다.
-      await onSubmit?.(payload)
+      // 등록 뮤테이션. 성공/실패 알림은 react-query 콜백에서 처리한다.
+      postMutate(payload, {
+        onSuccess: () => {
+          $alertModal.set({
+            isOpen: true,
+            message: '안내문구가 등록되었습니다.',
+            // 확인 시 목록으로 이동
+            onCloseAction: () => navigate('/ann/content'),
+          })
+        },
+        onError: () => {
+          $alertModal.set({
+            isOpen: true,
+            message: '안내문구 등록 중 오류가 발생했습니다.',
+          })
+        },
+      })
     },
   })
 
@@ -175,13 +189,9 @@ export default function ContentFormTable({ onSubmit }: ContentFormTableProps) {
       </table>
 
       <div className={styles.footer}>
-        <form.Subscribe selector={(state) => state.isSubmitting}>
-          {(isSubmitting) => (
-            <Button type="submit" className="bk" disabled={isSubmitting}>
-              {isSubmitting ? '저장 중...' : '저장'}
-            </Button>
-          )}
-        </form.Subscribe>
+        <Button type="submit" className="bk" disabled={isPending}>
+          {isPending ? '저장 중...' : '저장'}
+        </Button>
       </div>
     </form>
   )

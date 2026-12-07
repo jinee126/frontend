@@ -1,12 +1,6 @@
-import { useNavigate } from 'react-router'
-import { useCreateAnnContent } from '@/queries/ann-content'
-import { $alertModal } from '@/stores/alert-modal'
 import ContentFormTable from './content-form-table'
 
 export default function ContentCreatePage() {
-  const navigate = useNavigate()
-  const { mutateAsync: createContent } = useCreateAnnContent()
-
   return (
     <main>
       <div className="main-inner page">
@@ -14,24 +8,7 @@ export default function ContentCreatePage() {
         <h2>안내문구 등록</h2>
 
         <div className="bg-box mt-36">
-          <ContentFormTable
-            onSubmit={async (payload) => {
-              try {
-                await createContent(payload)
-                $alertModal.set({
-                  isOpen: true,
-                  message: '안내문구가 등록되었습니다.',
-                  // 확인 시 목록으로 이동
-                  onCloseAction: () => navigate('/ann/content'),
-                })
-              } catch {
-                $alertModal.set({
-                  isOpen: true,
-                  message: '안내문구 등록 중 오류가 발생했습니다.',
-                })
-              }
-            }}
-          />
+          <ContentFormTable />
         </div>
       </div>
     </main>
