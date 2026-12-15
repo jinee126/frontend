@@ -7,9 +7,8 @@ import { signInSchema } from '@/schema/auth'
 import { $accessToken } from '@/stores/access-token'
 import { $alertModal } from '@/stores/alert-modal'
 import { getSignInErrorMessage } from '@/utils/common'
-import { $authUser, setAuthUserFromSession } from '@/stores/auth-user'
-import { useSignIn } from '@/hooks/use-sign-in'
-import { useSignOut } from '@/hooks/use-sign-out'
+import { setAuthUserFromSession } from '@/stores/auth-user'
+import { useSignIn, useSignOut } from '@/hooks/use-auth'
 
 export default function SignIn() {
   const navigate = useNavigate()

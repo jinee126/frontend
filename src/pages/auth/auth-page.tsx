@@ -1,5 +1,5 @@
 ﻿import { Navigate } from 'react-router'
-import { useHasValidToken } from '@/hooks/use-has-valid-token'
+import { useHasValidToken } from '@/hooks/use-auth'
 import SignIn from '@/pages/auth/sign-in.tsx'
 
 export default function AuthPage() {

@@ -1,4 +1,8 @@
 import { Route, Routes } from 'react-router'
+import ContentCreatePage from '@/pages/ann/content/content-create-page.tsx'
+import ContentDetailPage from '@/pages/ann/content/content-detail-page.tsx'
+import ContentPage from '@/pages/ann/content/content-page.tsx'
+import SendHistoryPage from '@/pages/ann/send-history/send-history-page.tsx'
 import MenuManagementPage from '@/pages/admin/menus/menu-management-page.tsx'
 import AdminRolesPage from '@/pages/admin/roles/admin-roles-page.tsx'
 import AdminUserPage from '@/pages/admin/users/users-page.tsx'
@@ -40,6 +44,10 @@ export default function Router() {
         <Route path="/notice/create" element={<NoticeCreatePage />} />
         <Route path="/notice/detail/:id" element={<NoticeDetailPage />} />
         <Route path="/notice/edit/:id" element={<NoticeEditPage />} />
+        <Route path="/ann/content" element={<ContentPage />} />
+        <Route path="/ann/content/create" element={<ContentCreatePage />} />
+        <Route path="/ann/content/detail/:id" element={<ContentDetailPage />} />
+        <Route path="/ann/send-history" element={<SendHistoryPage />} />
       </Route>
       <Route path="/login" element={<AuthPage />} />
     </Routes>

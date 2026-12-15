@@ -1,6 +1,6 @@
 ﻿import { useMemo, useState } from 'react'
 import { Navigate, Outlet } from 'react-router'
-import { useHasValidToken } from '@/hooks/use-has-valid-token'
+import { useHasValidToken } from '@/hooks/use-auth'
 import { useGetMyMenus } from '@/queries/dashboard'
 import { makeMenu } from '@/config/make-menu'
 import NavMenu from './nav-menu'
