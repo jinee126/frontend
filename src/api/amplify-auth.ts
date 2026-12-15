@@ -1,8 +1,15 @@
 import { type AuthSession, fetchAuthSession, signIn, signOut } from 'aws-amplify/auth'
+import { getTokenExp, isTokenExpired } from '@/utils/common'
 
 export type AmplifyTokens = {
   accessToken: string
   session: AuthSession
+}
+
+// 세션을 자동 갱신하지 않고 저장된 토큰의 만료 시각만 확인한다.
+export function hasValidToken(token: string): boolean {
+  const exp = token ? getTokenExp(token) : null
+  return !!exp && !isTokenExpired(exp)
 }
 
 // Amplify가 signIn 시점에 refreshToken까지 포함한 모든 토큰을 자체 storage(기본 localStorage)에 저장함.

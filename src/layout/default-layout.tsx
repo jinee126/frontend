@@ -1,25 +1,13 @@
-import { useMemo, useState } from 'react'
+﻿import { useMemo, useState } from 'react'
 import { Navigate, Outlet } from 'react-router'
-import { $accessToken } from '@/stores/access-token'
-import { clearAuthUser } from '@/stores/auth-user'
-import { signOutWithAmplify } from '@/api/amplify-auth'
-import { getTokenExp, isTokenExpired } from '@/utils/common'
+import { useHasValidToken } from '@/hooks/use-has-valid-token'
 import { useGetMyMenus } from '@/queries/dashboard'
 import { makeMenu } from '@/config/make-menu'
 import NavMenu from './nav-menu'
 
 export default function DefaultLayout() {
-  const token = $accessToken.get()
-  const exp = token ? getTokenExp(token) : null
-
-  // 토큰이 없거나 만료됐으면 화면을 그리기 전에 로그인 페이지로 보낸다.
-  if (!exp || isTokenExpired(exp)) {
-    // 만료된(=stale) 토큰이 남아 있으면 세션을 정리(로그아웃)한 뒤 보낸다.
-    if (token) {
-      void signOutWithAmplify(false)
-      clearAuthUser()
-      $accessToken.set('')
-    }
+  const authenticated = useHasValidToken()
+  if (!authenticated) {
     return <Navigate to="/login" replace />
   }
 

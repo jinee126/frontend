@@ -3,8 +3,7 @@ import { fetchAuthSession } from 'aws-amplify/auth'
 import { $accessToken } from '@/stores/access-token'
 import { clearAuthUser } from '@/stores/auth-user'
 import type { ApiResponse } from '@/types/api'
-import { signOutWithAmplify } from '@/api/amplify-auth'
-import { getTokenExp, isTokenExpired } from '@/utils/common'
+import { hasValidToken, signOutWithAmplify } from '@/api/amplify-auth'
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -23,9 +22,8 @@ async function forceSignOut() {
 // 로그인 시 저장한 accessToken의 exp를 직접 디코드해 유효성만 검사한다.
 api.interceptors.request.use((config) => {
   const token = $accessToken.get()
-  const exp = token ? getTokenExp(token) : null
 
-  if (!exp || isTokenExpired(exp)) {
+  if (!hasValidToken(token)) {
     forceSignOut()
     return Promise.reject(new Error('토큰이 만료되었습니다.'))
   }
