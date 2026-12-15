@@ -14,7 +14,7 @@ export const api = axios.create({
 async function forceSignOut() {
   await signOutWithAmplify(false)
   clearAuthUser()
-  $accessToken.set(undefined)
+  $accessToken.set('')
   window.location.href = '/login'
 }
 

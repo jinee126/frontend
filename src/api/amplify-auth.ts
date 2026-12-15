@@ -8,13 +8,27 @@ export type AmplifyTokens = {
 // Amplify가 signIn 시점에 refreshToken까지 포함한 모든 토큰을 자체 storage(기본 localStorage)에 저장함.
 // 우리는 refreshToken을 직접 다루지 않고, 필요한 accessToken/session만 꺼내서 씀.
 export async function signInWithAmplify(userId: string, password: string): Promise<AmplifyTokens> {
-  await signIn({
-    username: userId,
-    password,
-    options: {
-      authFlowType: 'USER_PASSWORD_AUTH',
-    },
-  })
+  const doSignIn = () =>
+    signIn({
+      username: userId,
+      password,
+      options: {
+        authFlowType: 'USER_PASSWORD_AUTH',
+      },
+    })
+
+  try {
+    await doSignIn()
+  } catch (e) {
+    // 이전 Amplify 세션이 storage에 남아 있으면 signIn이 거부된다.
+    // 남은 세션을 정리하고 한 번만 다시 시도한다.
+    if (e instanceof Error && e.name === 'UserAlreadyAuthenticatedException') {
+      await signOut({ global: false })
+      await doSignIn()
+    } else {
+      throw e
+    }
+  }
 
   const session = await fetchAuthSession()
   const accessToken = session.tokens?.accessToken?.toString()

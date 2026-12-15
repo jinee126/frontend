@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { $accessToken } from '@/stores/access-token'
+import { clearAuthUser } from '@/stores/auth-user'
+import { signOutWithAmplify } from '@/api/amplify-auth'
 import { getTokenExp, isTokenExpired } from '@/utils/common'
 import SignIn from '@/pages/auth/sign-in.tsx'
 
@@ -20,8 +22,13 @@ export default function AuthPage() {
         }
 
         // 만료됐거나 토큰이 없으면 저장된 값을 비워 로그아웃 상태로 만든다.
-        $accessToken.set(undefined)
-        setIsAuthChecked(true)
+        // Amplify는 자체 storage(CognitoIdentityServiceProvider.*)에 세션을 따로 들고 있어서,
+        // 그쪽도 지우지 않으면 다음 signIn()이 UserAlreadyAuthenticatedException으로 실패한다.
+        $accessToken.set('')
+        clearAuthUser()
+        signOutWithAmplify(false)
+            .catch((e) => console.warn('[AuthPage] Amplify signOut 실패', e))
+            .finally(() => setIsAuthChecked(true))
     }, [navigate])
 
     if (!isAuthChecked) {
